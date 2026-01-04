@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Todo App</title>
+  </head>
+  <body>
+    <h2>Add Todo</h2>
+    <input id="title" placeholder="Title" />
+    <br />
+    <input id="description" placeholder="Description" />
+    <br />
+    <button onclick="addTodo()">Add Todo</button>
+
+    <h2>Todos</h2>
+    <table border="1">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Description</th>
+          <th>Completed</th>
+        </tr>
+      </thead>
+      <tbody id="todoTable"></tbody>
+    </table>
+
+    <script>
+      async function fetchTodos() {
+        const res = await fetch("/todos");
+        const todos = await res.json();
+        const table = document.getElementById("todoTable");
+        table.innerHTML = "";
+
+        todos.forEach((todo) => {
+          const row = document.createElement("tr");
+
+          row.innerHTML = `
+      <td>${todo.id}</td>
+      <td>${todo.title}</td>
+      <td>${todo.description}</td>
+      <td>
+        <button onclick="toggleTodo('${todo.id}')">
+          ${todo.completed}
+        </button>
+      </td>
+    `;
+          table.appendChild(row);
+        });
+      }
+
+      async function addTodo() {
+        const title = document.getElementById("title").value;
+        const description = document.getElementById("description").value;
+
+        await fetch("/todos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, description }),
+        });
+
+        fetchTodos();
+      }
+
+      async function toggleTodo(id) {
+        await fetch(`/todos/${id}`, { method: "PATCH" });
+        fetchTodos();
+      }
+
+      fetchTodos();
+    </script>
+  </body>
+</html>
